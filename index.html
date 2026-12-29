@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>คาราโอเกะปีใหม่</title>
+<meta name="claude:search" content="เว็บคาราโอเกะภาษาไทยสำหรับร้องเพลงช่วงปีใหม่ มีเนื้อเพลงแต่งใหม่ไฮไลต์ทีละบรรทัด ทำนองประกอบ นับถอยหลังปีใหม่ และใส่เนื้อเพลงเองได้">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120b33;--card:#ffffff12;--ink:#fff6e9;--hot:#ff79b8;--gold:#ffd36b;--line:#ffffff30;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;min-height:100vh;color:var(--ink);font:300 17px/1.6 Mitr,sans-serif;background:radial-gradient(circle at 12% 8%,#ff4f9a55,transparent 30%),radial-gradient(circle at 90% 18%,#3fd0ff40,transparent 32%),radial-gradient(circle at 50% 100%,#ffb02e38,transparent 45%),var(--bg);background-attachment:fixed}
+main{max-width:640px;margin:auto;padding:28px 16px 48px;text-align:center}
+h1{font-weight:500;margin:0 0 6px;font-size:clamp(2rem,9vw,3rem);line-height:1.3;color:var(--gold);text-shadow:0 0 24px #ffb02e99}
+#count{font-size:.95rem;opacity:.85}
+button,select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 18px}
+select option{color:#000}
+button{cursor:pointer}
+button:hover{border-color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+nav button[aria-pressed=true],#music[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#play,#find{background:linear-gradient(135deg,#ffd36b,#ff8a5c);color:#2a0f3d;border:0;font-weight:500}
+nav,.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0}
+#q{flex:1;min-width:180px}
+#stage{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:24px 16px;height:330px;overflow-y:auto;box-shadow:0 0 50px #ff4f9a33}
+#stage p{margin:12px 0;opacity:.45}
+#stage p.on{opacity:1;color:var(--hot);font-size:1.5rem;font-weight:500;text-shadow:0 0 18px #ff4f9a}
+#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:16px 0}
+#results button{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:18px;font-size:.85rem;line-height:1.45}
+#results img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+details{margin-top:24px}
+textarea{width:100%;min-height:110px;border-radius:18px}
+#screen{aspect-ratio:16/9}#screen iframe{width:100%;height:100%;border:0;border-radius:12px}
+#seek{width:100%;padding:0}#vol{width:110px;padding:0}
+#video.mini{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(320px,70vw);z-index:9;background:var(--bg);padding:8px;border-radius:16px;box-shadow:0 8px 30px #000a}
+.mini #bar .row:last-child button:not([data-k=i]),.mini #vol,.mini #rate{display:none}
+.mini button{padding:4px 8px;font-size:.75rem}
+#video:fullscreen{background:var(--bg);padding:12px;display:flex;flex-direction:column}
+#video:fullscreen #screen{flex:1;aspect-ratio:auto;min-height:0}
+</style>
+</head>
+<body>
+<main>
+<h1>🎤 คาราโอเกะปีใหม่</h1>
+<div id="count" aria-live="off"></div>
+<nav id="songs"></nav>
+<div id="stage"></div>
+<div class="row">
+<button id="play">เริ่มร้อง</button>
+<button id="music" aria-pressed="true">ทำนอง</button>
+<select id="speed" aria-label="ความเร็ว"><option value="5">ช้า</option><option value="4" selected>ปกติ</option><option value="3">เร็ว</option></select>
+</div>
+<div class="row">
+<input id="q" aria-label="ชื่อเพลง" placeholder="พิมพ์ชื่อเพลง">
+<button id="find">ค้นหาเพลง</button>
+</div>
+<p id="msg" role="status"></p>
+<div id="video" hidden>
+<div id="screen"><div id="yt"></div></div>
+<div id="bar">
+<input id="seek" type="range" min="0" max="0" value="0" step="1" aria-label="เลื่อนเวลา">
+<span id="time">0:00 / 0:00</span>
+<div class="row">
+<button data-k="j">−10 วิ</button><button data-k="arrowleft">−5 วิ</button><button data-k="k" id="pp">เล่น</button><button data-k="arrowright">+5 วิ</button><button data-k="l">+10 วิ</button>
+</div>
+<div class="row">
+<button data-k="m" id="mute">ปิดเสียง</button><input id="vol" type="range" min="0" max="100" value="100" aria-label="ความดัง">
+<button data-k="c">คำบรรยาย CC</button>
+<select id="rate" aria-label="ความเร็ววิดีโอ"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
+<button data-k="i">จอเล็ก</button><button data-k="f">เต็มจอ</button>
+</div>
+</div>
+</div>
+<div id="results"></div>
+<button id="more" hidden>ดูเพลงเพิ่ม</button>
+<details>
+<summary>ใส่เนื้อเพลงของคุณเอง</summary>
+<p><textarea id="mine" placeholder="พิมพ์หรือวางเนื้อเพลง บรรทัดละหนึ่งท่อน"></textarea></p>
+<button id="use">ใช้เนื้อเพลงนี้</button>
+</details>
+</main>
+<script>
+const API_KEY="AIzaSyCub4s2fz2vM8K2sKBbIWNttL62xDUEWGk"; // วาง YouTube API key ไว้ระหว่างเครื่องหมายคำพูด
+const songs=[
+["สวัสดีปีใหม่","ระฆังดังกังวาน บอกวันใหม่มา|ยิ้มให้กันเถิดหนา ลืมเรื่องหม่นใจ|สวัสดี สวัสดี ปีใหม่|ขอให้สุขสดใส ตลอดทั้งปี|จับมือกันไว้ ร้องให้ดังดัง|เติมความหวัง เติมพลังให้เต็มที่|สวัสดี สวัสดี ปีนี้|ขอให้โชคดี ทุกคนเลยเอย"],
+["นับถอยหลัง","คืนนี้ดาวพราว ส่องทั่วฟ้าไกล|เรามารวมใจ นับไปพร้อมกัน|ห้า สี่ สาม สอง หนึ่ง|พลุสว่างถึง ปลายฟ้าโน่นนั่น|ปีเก่าลาไป ขอบคุณทุกวัน|ปีใหม่สุขสันต์ มาเริ่มกันเลย"],
+["กลับบ้านปีใหม่","รถแล่นผ่านนา ลมหนาวพัดมา|คิดถึงแววตา ของคนที่บ้าน|ข้าวร้อนร้อน กับแกงหวานหวาน|เสียงหัวเราะวันวาน ยังอยู่ในใจ|กลับมาแล้วจ้า มากราบแม่พ่อ|ขอพรมาต่อ เป็นแรงก้าวใหม่|ปีใหม่นี้ อยู่พร้อมหน้ากันไว้|สุขใดสุขใด ไม่เท่าบ้านเรา"]
+];
+const $=id=>document.getElementById(id);
+let lines=[],i=0,timer=null,ac=null;
+function stop(){clearTimeout(timer);timer=null;$("play").textContent="เริ่มร้อง"}
+function show(text){stop();i=0;lines=text;$("stage").replaceChildren(...text.map(t=>{const p=document.createElement("p");p.textContent=t;return p}));$("stage").scrollTop=0}
+function note(f,t,d){const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function step(){
+ if(i>=lines.length){stop();i=0;return}
+ const ps=$("stage").children;[...ps].forEach((p,n)=>p.className=n===i?"on":"");
+ $("stage").scrollTo({top:ps[i].offsetTop-ps[0].offsetTop-110,behavior:"smooth"});
+ const s=+$("speed").value;
+ if(ac&&$("music").getAttribute("aria-pressed")==="true"){
+  const sc=[262,294,330,392,440,523];
+  [0,2,3,4,3,2,i%2?0:4,i%2?0:4].forEach((n,k)=>note(sc[(n+(i%4===2?1:0))%6],ac.currentTime+k*s/8,s/8*.95));
+ }
+ i++;timer=setTimeout(step,s*1000);
+}
+$("play").onclick=()=>{
+ if(timer){stop();return}
+ try{ac=ac||new AudioContext();ac.resume()}catch(e){}
+ $("play").textContent="หยุดพัก";step();
+};
+$("music").onclick=e=>e.target.setAttribute("aria-pressed",e.target.getAttribute("aria-pressed")!=="true");
+function pick(b,text){document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-pressed",x===b));show(text)}
+songs.forEach(([name,l])=>{const b=document.createElement("button");b.textContent=name;b.onclick=()=>pick(b,l.split("|"));$("songs").append(b)});
+$("songs").firstChild.click();
+try{$("mine").value=localStorage.getItem("mine")||""}catch(e){}
+$("use").onclick=()=>{const t=$("mine").value.split("\n").filter(x=>x.trim());if(!t.length)return;try{localStorage.setItem("mine",$("mine").value)}catch(e){}pick(null,t);$("stage").scrollIntoView()};
+function tick(){const d=new Date(2027,0,1)-new Date();if(d<=0){$("count").textContent="🎆 สุขสันต์ปีใหม่ 2570!";return}
+ const s=Math.floor(d/1000);$("count").textContent=`อีก ${Math.floor(s/86400)} วัน ${Math.floor(s/3600)%24} ชม. ${Math.floor(s/60)%60} นาที ${s%60} วินาที ถึงปีใหม่`}
+tick();setInterval(tick,1000);
+let yt=null,ready=false,pending="",cc=false;
+const fmt=t=>{t=Math.floor(t||0);return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+function play(id){
+ stop();$("video").hidden=false;pending=id;
+ if(!$("video").classList.contains("mini"))$("video").scrollIntoView();
+ if(ready){yt.loadVideoById(id);return}
+ if(window.YT&&YT.Player){make();return}
+ window.onYouTubeIframeAPIReady=make;
+ if(!document.getElementById("ytapi")){const t=document.createElement("script");t.id="ytapi";t.src="https://www.youtube.com/iframe_api";t.onerror=()=>{t.remove();$("msg").textContent="โหลดเครื่องเล่น YouTube ไม่สำเร็จ"};document.head.append(t)}
+}
+function make(){
+ if(yt)return;
+ yt=new YT.Player("yt",{videoId:pending,playerVars:{autoplay:1,playsinline:1},events:{
+  onReady:()=>{ready=true;yt.loadVideoById(pending)},
+  onStateChange:e=>$("pp").textContent=e.data===1?"หยุด":"เล่น",
+  onError:e=>$("msg").textContent="เล่นคลิปนี้ไม่ได้ (รหัส "+e.data+") ลองคลิปอื่น"}});
+}
+setInterval(()=>{if(!ready)return;const d=yt.getDuration(),t=yt.getCurrentTime();$("seek").max=d;if(document.activeElement!==$("seek"))$("seek").value=t;$("time").textContent=fmt(t)+" / "+fmt(d)},500);
+const jump=n=>yt.seekTo(Math.max(0,yt.getCurrentTime()+n),true);
+const volume=v=>{v=Math.min(100,Math.max(0,v));yt.unMute();yt.setVolume(v);$("vol").value=v;$("mute").textContent="ปิดเสียง"};
+const keys={
+ k:()=>yt.getPlayerState()===1?yt.pauseVideo():yt.playVideo(),
+ j:()=>jump(-10),l:()=>jump(10),arrowleft:()=>jump(-5),arrowright:()=>jump(5),
+ arrowup:()=>volume(+$("vol").value+5),arrowdown:()=>volume(+$("vol").value-5),
+ m:()=>{const off=yt.isMuted();off?yt.unMute():yt.mute();$("mute").textContent=off?"ปิดเสียง":"เปิดเสียง"},
+ c:()=>{cc=!cc;if(cc){yt.loadModule("captions");yt.setOption("captions","track",{languageCode:"th"})}else yt.unloadModule("captions")},
+ i:()=>$("video").classList.toggle("mini"),
+ f:()=>document.fullscreenElement?document.exitFullscreen():$("video").requestFullscreen?.()
+};
+keys[" "]=keys.k;
+document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(ready)keys[b.dataset.k]()});
+$("seek").oninput=e=>{if(ready)yt.seekTo(+e.target.value,true)};
+$("seek").onchange=e=>e.target.blur();
+$("vol").oninput=e=>{if(ready)volume(+e.target.value)};
+$("rate").onchange=e=>{if(ready)yt.setPlaybackRate(+e.target.value);e.target.blur()};
+document.addEventListener("keydown",e=>{
+ const k=e.key.toLowerCase();
+ if(!ready||e.ctrlKey||e.metaKey||e.altKey||!keys[k]||e.target.matches("input,textarea,select")||(k===" "&&e.target.matches("button,summary")))return;
+ e.preventDefault();keys[k]();
+});
+let query="",next="";
+async function search(add){
+ const key=API_KEY.trim();
+ if(!key){$("msg").textContent="ระบบค้นหายังไม่ได้ตั้งค่า";return}
+ if(!add){query=($("q").value.trim()||"เพลงปีใหม่")+" คาราโอเกะ";next="";$("results").replaceChildren()}
+ $("msg").textContent="กำลังค้นหา…";$("more").hidden=true;
+ try{
+  const r=await fetch("https://www.googleapis.com/youtube/v3/search?"+new URLSearchParams({part:"snippet",type:"video",videoEmbeddable:"true",maxResults:"50",q:query,key,...(add&&next?{pageToken:next}:{})}));
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error?.message||r.status);
+  for(const v of d.items){
+   const title=new DOMParser().parseFromString(v.snippet.title,"text/html").body.textContent;
+   const btn=document.createElement("button"),img=document.createElement("img"),t=document.createElement("span");
+     img.src=v.snippet.thumbnails.medium.url;img.alt="";t.textContent=title;
+   btn.append(img,t);btn.onclick=()=>play(v.id.videoId);$("results").append(btn);
+  }
+  next=d.nextPageToken||"";$("more").hidden=!next;
+  $("msg").textContent=$("results").children.length?"กดที่เพลงเพื่อเล่น":"ไม่พบเพลง ลองชื่ออื่น";
+ }catch(e){$("msg").textContent="ค้นหาไม่สำเร็จ: "+e.message}
+}
+$("find").onclick=()=>search(false);
+$("more").onclick=()=>search(true);
+$("q").onkeydown=e=>{if(e.key==="Enter")search(false)};
+</script>
+</body>
+</html>
